@@ -33,7 +33,7 @@ jobs:
         stat -c%s compiled-firmware/firmware.packed.bin
     
     - name: Upload firmware artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: firmware
         path: compiled-firmware/firmware.packed.bin
@@ -47,7 +47,7 @@ jobs:
     - uses: actions/checkout@v3
     
     - name: Download firmware artifact
-      uses: actions/download-artifact@v3
+      uses: actions/download-artifact@v4
       with:
         name: firmware
         path: ./firmware
@@ -59,12 +59,10 @@ jobs:
         echo "version=$VERSION" >> $GITHUB_OUTPUT
     
     - name: Create Release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      uses: softprops/action-gh-release@v1
       with:
         tag_name: v${{ steps.version.outputs.version }}
-        release_name: UV-K5 Optimized Build ${{ steps.version.outputs.version }}
+        name: UV-K5 Optimized Build ${{ steps.version.outputs.version }}
         body: |
           Dan's optimized UV-K5 firmware build
           
@@ -95,13 +93,4 @@ jobs:
           See [OPTIMIZATIONS.md](OPTIMIZATIONS.md) for build details
         draft: false
         prerelease: false
-    
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./firmware/firmware.packed.bin
-        asset_name: firmware.packed.bin
-        asset_content_type: application/octet-stream
+        files: ./firmware/firmware.packed.bin

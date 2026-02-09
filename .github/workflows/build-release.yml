@@ -15,7 +15,8 @@ jobs:
     - name: Install ARM toolchain
       run: |
         sudo apt-get update
-        sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+        sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi python3-pip
+        pip3 install crcmod
     
     - name: Apply optimized profile
       run: |
@@ -53,14 +54,14 @@ jobs:
     
     - name: Check firmware size
       run: |
-        ls -la compiled-firmware/
-        stat -c%s compiled-firmware/firmware.packed.bin
+        ls -la *.bin
+        stat -c%s firmware.packed.bin
     
     - name: Upload firmware artifact
       uses: actions/upload-artifact@v4
       with:
         name: firmware
-        path: compiled-firmware/firmware.packed.bin
+        path: firmware.packed.bin
 
   release:
     needs: build

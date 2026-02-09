@@ -1,0 +1,107 @@
+name: Build and Release UV-K5 Firmware
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install ARM toolchain
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+    
+    - name: Apply optimized profile
+      run: |
+        chmod +x build.sh
+        ./build.sh profile optimized
+    
+    - name: Build firmware
+      run: |
+        make clean
+        make -j$(nproc)
+    
+    - name: Check firmware size
+      run: |
+        ls -la compiled-firmware/
+        stat -c%s compiled-firmware/firmware.packed.bin
+    
+    - name: Upload firmware artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: firmware
+        path: compiled-firmware/firmware.packed.bin
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Download firmware artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: firmware
+        path: ./firmware
+    
+    - name: Get version
+      id: version
+      run: |
+        VERSION=$(date +'%Y.%m.%d')-$(git rev-parse --short HEAD)
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+    
+    - name: Create Release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ steps.version.outputs.version }}
+        release_name: UV-K5 Optimized Build ${{ steps.version.outputs.version }}
+        body: |
+          Dan's optimized UV-K5 firmware build
+          
+          ## Features Enabled
+          - ✅ AM_FIX - Better AM reception
+          - ✅ SPECTRUM - Spectrum analyzer
+          - ✅ SCAN_RANGES - Custom scan ranges
+          - ✅ FASTER_CHANNEL_SCAN - Quick scanning
+          - ✅ RSSI_BAR - Signal strength meter
+          - ✅ AUDIO_BAR - TX audio meter
+          - ✅ WIDE_RX - 18MHz-1300MHz RX
+          - ✅ DTMF_CALLING - DTMF functions
+          - ✅ BIG_FREQ - Large frequency display
+          - ✅ CUSTOM_MENU_LAYOUT - Better menu UI
+          - ✅ BLMIN_TMP_OFF - Backlight control
+          - ✅ And more...
+          
+          ## Flash Usage
+          Estimated: ~58,600 bytes (98.7% of 60KB flash)
+          
+          ## Installation
+          1. Download `firmware.packed.bin`
+          2. Use [online flasher](https://egzumer.github.io/uvtools)
+          3. Connect radio while holding PTT + side button
+          4. Flash!
+          
+          ## Source
+          See [OPTIMIZATIONS.md](OPTIMIZATIONS.md) for build details
+        draft: false
+        prerelease: false
+    
+    - name: Upload Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./firmware/firmware.packed.bin
+        asset_name: firmware.packed.bin
+        asset_content_type: application/octet-stream

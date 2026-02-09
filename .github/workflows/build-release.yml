@@ -19,8 +19,32 @@ jobs:
     
     - name: Apply optimized profile
       run: |
-        chmod +x build.sh
-        ./build.sh profile optimized
+        # Apply optimized profile directly using sed
+        make -n 2>/dev/null || true
+        sed -i 's/ENABLE_AIRCOPY.*=.*/ENABLE_AIRCOPY ?= 0/' Makefile
+        sed -i 's/ENABLE_FMRADIO.*=.*/ENABLE_FMRADIO ?= 0/' Makefile
+        sed -i 's/ENABLE_NOAA.*=.*/ENABLE_NOAA ?= 0/' Makefile
+        sed -i 's/ENABLE_VOICE.*=.*/ENABLE_VOICE ?= 0/' Makefile
+        sed -i 's/ENABLE_ALARM.*=.*/ENABLE_ALARM ?= 0/' Makefile
+        sed -i 's/ENABLE_TX1750.*=.*/ENABLE_TX1750 ?= 0/' Makefile
+        sed -i 's/ENABLE_PWRON_PASSWORD.*=.*/ENABLE_PWRON_PASSWORD ?= 0/' Makefile
+        sed -i 's/ENABLE_FLASHLIGHT.*=.*/ENABLE_FLASHLIGHT ?= 1/' Makefile
+        sed -i 's/ENABLE_AM_FIX.*=.*/ENABLE_AM_FIX ?= 1/' Makefile
+        sed -i 's/ENABLE_SPECTRUM.*=.*/ENABLE_SPECTRUM ?= 1/' Makefile
+        sed -i 's/ENABLE_FASTER_CHANNEL_SCAN.*=.*/ENABLE_FASTER_CHANNEL_SCAN ?= 1/' Makefile
+        sed -i 's/ENABLE_SCAN_RANGES.*=.*/ENABLE_SCAN_RANGES ?= 1/' Makefile
+        sed -i 's/ENABLE_RSSI_BAR.*=.*/ENABLE_RSSI_BAR ?= 1/' Makefile
+        sed -i 's/ENABLE_AUDIO_BAR.*=.*/ENABLE_AUDIO_BAR ?= 1/' Makefile
+        sed -i 's/ENABLE_WIDE_RX.*=.*/ENABLE_WIDE_RX ?= 1/' Makefile
+        sed -i 's/ENABLE_BLMIN_TMP_OFF.*=.*/ENABLE_BLMIN_TMP_OFF ?= 1/' Makefile
+        sed -i 's/ENABLE_BIG_FREQ.*=.*/ENABLE_BIG_FREQ ?= 1/' Makefile
+        sed -i 's/ENABLE_SMALL_BOLD.*=.*/ENABLE_SMALL_BOLD ?= 1/' Makefile
+        sed -i 's/ENABLE_CUSTOM_MENU_LAYOUT.*=.*/ENABLE_CUSTOM_MENU_LAYOUT ?= 1/' Makefile
+        sed -i 's/ENABLE_KEEP_MEM_NAME.*=.*/ENABLE_KEEP_MEM_NAME ?= 1/' Makefile
+        sed -i 's/ENABLE_NO_CODE_SCAN_TIMEOUT.*=.*/ENABLE_NO_CODE_SCAN_TIMEOUT ?= 1/' Makefile
+        sed -i 's/ENABLE_SQUELCH_MORE_SENSITIVE.*=.*/ENABLE_SQUELCH_MORE_SENSITIVE ?= 1/' Makefile
+        sed -i 's/ENABLE_COPY_CHAN_TO_VFO.*=.*/ENABLE_COPY_CHAN_TO_VFO ?= 1/' Makefile
+        sed -i 's/ENABLE_DTMF_CALLING.*=.*/ENABLE_DTMF_CALLING ?= 1/' Makefile
     
     - name: Build firmware
       run: |
